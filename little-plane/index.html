@@ -67,13 +67,20 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 <style>
 #pads,#stunts{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-#pads div,#stunts div{display:flex;gap:8px;pointer-events:auto}
-#pads div+div,#stunts div+div{flex-direction:column}
+#pads div{display:flex;gap:8px;pointer-events:auto}
+#pads div+div{flex-direction:column}
 .pad{width:82px;height:66px;border-radius:18px;background:#fff;box-shadow:0 5px 0 #1b214555;display:grid;place-items:center;align-content:center;gap:1px;font-weight:800;font-size:14px;line-height:1.1}
-#pads div+div .pad,#stunts div+div .pad{width:98px;height:60px}
+#pads div+div .pad{width:98px;height:60px}
 .pad svg{width:24px;height:24px}
-#stunts div:first-child{position:relative}
-#tint{position:absolute;left:14px;bottom:78px;width:54px;height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 #1b214555;display:grid;place-items:center}
+#stick{position:absolute;left:0;bottom:-14px;width:min(360px,calc(100% - 172px));height:236px;pointer-events:auto;touch-action:none}
+#base{position:absolute;left:2px;bottom:16px;width:136px;height:136px;border-radius:50%;background:#1b214566;box-shadow:inset 0 0 0 4px #fff}
+#base svg{position:absolute;inset:0;width:100%;height:100%;fill:#fff}
+#base.back svg{transform:scaleX(-1)}
+#knob{position:absolute;left:36px;top:36px;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #1b214555,inset 0 0 0 5px #dfe2f3}
+#stick.on #knob{background:var(--sun);box-shadow:0 2px 0 #1b214555,inset 0 0 0 5px #ffdf85}
+#acts{margin-left:auto;display:grid;grid-template-columns:52px 96px;gap:8px;pointer-events:auto}
+#acts .pad{width:auto}#acts [data-k=roll]{grid-column:1/-1}
+#tint{border-radius:16px;background:#fff;box-shadow:0 5px 0 #1b214555;display:grid;place-items:center;padding:0}
 #dot{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px #1b214530}
 #pop{position:absolute;top:calc(100px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 0 #1b2145,0 0 10px #1b214599;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 #pop b{display:block;font:400 34px/1.05 "Lilita One",Figtree,sans-serif}
@@ -82,7 +89,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 body.air #coach{top:calc(104px + env(safe-area-inset-top,0px))}body.air #facts{margin-top:5px}
 @media(max-height:480px){body.air #coach{top:auto}#pop{top:14px;right:calc(46vw + 14px)}#pop b{font-size:26px}}
 .pad.on{background:var(--sun);transform:translateY(4px);box-shadow:0 1px 0 #1b214555}
-@media(max-height:480px){.pad{height:58px}#pads div+div .pad,#stunts div+div .pad{height:54px}}
+@media(max-height:480px){.pad{height:58px}#pads div+div .pad{height:54px}}
 </style>
 <nav id="pads" aria-label="Controls" hidden>
   <div>
@@ -94,15 +101,14 @@ body.air #coach{top:calc(104px + env(safe-area-inset-top,0px))}body.air #facts{m
     <button class="pad" data-k="down"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20L3 6h18z"/></svg>Descend</button>
   </div>
 </nav>
-<nav id="stunts" aria-label="Stunt controls" hidden>
-  <div>
+<nav id="stunts" aria-label="Flight controls" hidden>
+  <div id="stick" role="group" aria-label="Joystick. Up and down steer, forward speeds up, back slows down. On a keyboard use the arrow keys.">
+    <div id="base"><svg viewBox="0 0 136 136" aria-hidden="true"><path d="M68 10l9 13H59zM68 126l9-13H59zM111 66h6v-6h4v6h6v4h-6v6h-4v-6h-6zM10 66h15v4H10z"/></svg><i id="knob"></i></div>
+  </div>
+  <div id="acts">
     <button id="tint"><span id="dot"></span></button>
     <button class="pad" id="smoke" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 19a5 5 0 0 1-.6-10A6 6 0 0 1 18 8.500 5.300 5.300 0 0 1 17 19z"/></svg>Smoke</button>
     <button class="pad" data-k="roll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M18 2.500v4.500h-4.500"/></svg>Roll</button>
-  </div>
-  <div>
-    <button class="pad" data-k="pull"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l9 14H3z"/></svg>Pull</button>
-    <button class="pad" data-k="push"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20L3 6h18z"/></svg>Push</button>
   </div>
 </nav>
 <div id="pop" role="status" hidden></div>
@@ -175,7 +181,8 @@ const keep=()=>{try{localStorage.setItem('train-landing',JSON.stringify(save))}c
 /* ---------- State ---------- */
 let W=0,H=0,sT=0,sB=0,gy=0,gyT=0,cx=0,cxT=0,level=0,mode='menu',t=0,z=6,camX=0,streak=0;
 let game='train';const AIR={n:'Air show',cars:4,v:23,vary:0,wind:0,pal:1};
-const key={up:0,down:0,slow:0,fast:0,pull:0,push:0,roll:0}, fresh={up:0};
+const stick={on:0,x:0,y:0};let letGo=()=>{}; // air show joystick, -1 to 1
+const key={up:0,down:0,slow:0,fast:0,su:0,sd:0,sl:0,sr:0,roll:0}, fresh={up:0};
 const T={x:0,v:24}, P={};
 let bits=[],smoke=[],sheep=null,last='',doneAt=0,touch=null,wind=0;
 const L=()=>game==='air'?AIR:LV[level], rl=()=>T.x, rr=()=>T.x+L().cars*CAR-1, mid=()=>(rl()+rr())/2;
@@ -487,7 +494,7 @@ function showCard(o){
   $('third').hidden=!o.b3;if(o.b3){$('third').textContent=o.b3;$('third').onclick=o.b3f}
   $('book').hidden=!o.book;if(o.book){$('book').innerHTML=TR.map(q=>`<li><b>${star(save.tr[q[0]])}${q[1]}</b><i>${q[2]}</i><span>${q[3]}</span></li>`).join('');$('book').scrollTop=0}
   $('tabs').hidden=!o.t;for(const g of['train','air'])$('tab-'+g).setAttribute('aria-pressed',g===game);
-  $('card').scrollTop=0;chips(!!o.t&&game==='train');size();Object.keys(key).forEach(k=>press(k,0));engine(0);
+  $('card').scrollTop=0;chips(!!o.t&&game==='train');size();Object.keys(key).forEach(k=>press(k,0));letGo();engine(0);
 }
 function menu(){
   if(game==='air')return menuAir();
@@ -538,14 +545,25 @@ function snd(k){if(!ac||mute)return;
 function muteUI(){$('sound').setAttribute('aria-pressed',!mute);$('waves').setAttribute('d',mute?'M17 9.500l5 5M22 9.500l-5 5':'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11')}
 
 /* ---------- Input ---------- */
-function press(k,on){if(on&&!key[k]&&k in fresh)fresh[k]=1;if(!on&&k in fresh)fresh[k]=0;key[k]=on;document.querySelector(`[data-k=${k}]`).classList.toggle('on',!!on)}
+function press(k,on){if(on&&!key[k]&&k in fresh)fresh[k]=1;if(!on&&k in fresh)fresh[k]=0;key[k]=on;document.querySelector(`[data-k=${k}]`)?.classList.toggle('on',!!on)}
 for(const b of document.querySelectorAll('.pad[data-k]')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}press(k,1)});
   for(const v of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(v,()=>press(k,0))}
-const airMap={ArrowUp:'pull',ArrowDown:'push',ArrowLeft:'roll',ArrowRight:'roll',w:'pull',s:'push',a:'roll',d:'roll'};
+const airMap={ArrowUp:'su',ArrowDown:'sd',ArrowLeft:'sl',ArrowRight:'sr',w:'su',s:'sd',a:'sl',d:'sr',r:'roll'};
 const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'slow',ArrowRight:'fast',w:'up',s:'down',a:'slow',d:'fast'};
 addEventListener('keydown',e=>{const n=e.key.length===1?e.key.toLowerCase():e.key,k=(game==='air'?airMap:map)[n];if(game==='air'&&mode==='play'&&!e.repeat&&(n===' '||n==='c')){e.preventDefault();n===' '?toggleSmoke():nextColour();return}if(k&&mode==='play'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!e.repeat)press(k,1)}else if((e.key===' '||e.key==='Enter')&&!$('card').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('go').click()}});
 addEventListener('keyup',e=>{const k=(game==='air'?airMap:map)[e.key.length===1?e.key.toLowerCase():e.key];if(k)press(k,0)});
+/* Joystick: the base jumps to wherever the thumb lands */
+{const zone=$('stick'),base=$('base'),knob=$('knob'),R=48;let id=null,ox=0,oy=0;
+ const move=e=>{let x=(e.clientX-ox)/R,y=(e.clientY-oy)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}stick.x=x;stick.y=-y;knob.style.transform=`translate(${x*R}px,${y*R}px)`};
+ zone.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{zone.setPointerCapture(id)}catch(x){}
+  const q=zone.getBoundingClientRect(),hx=q.left+base.offsetLeft+68,hy=q.top+base.offsetTop+68;ox=clamp(e.clientX,q.left+70,Math.max(q.left+70,q.right-60));oy=clamp(e.clientY,q.top+68,innerHeight-74);
+  if(Math.hypot(e.clientX-hx,e.clientY-hy)<30){ox=hx;oy=hy}
+  base.style.transform=`translate(${ox-hx}px,${oy-hy}px)`;zone.classList.add('on');stick.on=1;move(e)});
+ zone.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});
+ letGo=()=>{id=null;stick.on=stick.x=stick.y=0;zone.classList.remove('on');base.style.transform=knob.style.transform=''};
+ for(const v of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(v,e=>{if(e.pointerId===id)letGo()})}
+addEventListener('blur',()=>letGo());
 addEventListener('blur',()=>Object.keys(key).forEach(k=>press(k,0)));
 addEventListener('contextmenu',e=>e.preventDefault());
 $('trains').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)pick(+b.dataset.i)};
@@ -562,26 +580,29 @@ const TR=[
  ['roll','Aileron roll',100,'Hold Roll for one full turn.'],
  ['roll2','Double roll',250,'Hold Roll for two turns.'],
  ['roll3','Triple roll',450,'Three turns or more without letting go.'],
- ['loop','Loop',200,'Hold Pull until you come all the way round.'],
- ['oloop','Outside loop',350,'Start high and hold Push all the way round.'],
- ['imm','Immelmann turn',300,'Pull through half a loop, then tap Roll at the top.'],
- ['cuban','Half Cuban eight',400,'Pull past the top into an upside-down dive, then tap Roll.'],
- ['splits','Split S',300,'Up high, tap Roll, then hold Pull through half a loop down.'],
- ['stall','Stall turn',400,'Point straight up and wait. The plane pivots and dives.'],
+ ['loop','Loop',200,'Hold the stick up until you come all the way round.'],
+ ['oloop','Outside loop',350,'Start high and hold the stick down all the way round.'],
+ ['imm','Immelmann turn',300,'Stick up through half a loop, then tap Roll at the top.'],
+ ['cuban','Half Cuban eight',400,'Loop past the top into an upside-down dive, then tap Roll.'],
+ ['splits','Split S',300,'Up high, tap Roll, then hold the stick down through half a loop.'],
+ ['stall','Stall turn',400,'Point straight up, then let go. The plane pivots and dives.'],
  ['inv','Inverted flight',200,'Tap Roll and stay upside down for three seconds.'],
  ['low','Low pass',150,'Skim the grass, less than 8 metres up.'],
  ['invlow','Inverted low pass',400,'The same, upside down.'],
  ['gate','Pylon gate',150,'Fly low between two striped pylons.'],
  ['knife','Rolling gate',400,'Be halfway through a roll as you pass the pylons.'],
- ['land','Smooth landing',250,'Come down gently, level and the right way up.']];
+ ['land','Smooth landing',250,'Stick back to slow down, then touch down level and the right way up.']];
 const COL=[['White','#ffffff','#cfd9ee'],['Red','#ff5f55','#d63a38'],['Yellow','#ffd550','#e8a626'],['Green','#52d38d','#27a063'],['Blue','#4d90ff','#2a63d0'],['Pink','#ff94c8','#de5f9e'],['Rainbow']];
 const MEDAL=[['Bronze',2000],['Silver',4000],['Gold',6500]], GY=GRASS+1.45, SHOW=90;
-const A={}; let inShow=0,left=0,score=0,count={},trail=[],smokeOn=0,colour=0,used=0,auto=1,dist=0,cheerT=0,popT=0,tootAt=0,cyT=300;
+const A={};
+// dead zone, then a slightly eager curve
+const dz=(v,d)=>Math.abs(v)<=d?0:Math.sign(v)*Math.min(1,(Math.abs(v)-d)/(1-d)*1.35);
+let inShow=0,left=0,score=0,count={},trail=[],smokeOn=0,colour=0,used=0,auto=1,dist=0,cheerT=0,popT=0,tootAt=0,cyT=300;
 save.tr=save.tr||{};save.best=save.best||0;colour=save.col|0;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), upright=()=>Math.cos(A.r)*Math.cos(A.h)>0, pct=()=>TR.filter(q=>save.tr[q[0]]).length;
 
 function placeAir(){
-  Object.assign(A,{x:-250,y:36,h:0,v:39,r:0,s:'fly',lp:0,lpT:0,lp0:0,halves:0,rolling:0,ss:0,lowT:0,low:0,invT:0,inv:0,pv:0,pd:1,vx:0,vy:0,air:0,to:0,still:0,at:0,lo:0});
+  Object.assign(A,{x:-250,y:36,h:0,v:39,r:0,s:'fly',lp:0,lpT:0,lp0:0,halves:0,rolling:0,ss:0,lowT:0,low:0,invT:0,inv:0,pv:0,pd:1,vx:0,vy:0,air:0,to:0,still:0,face:1,jd:0,je:0,th:0,at:0,lo:0});
   Object.assign(P,{s:'fly',fuel:1,v:30,off:''});
   trail=[];bits=[];smoke=[];sheep=null;last='';AIR.pal=[3,3,3,3,3,0,0,0,0,0,1,1,1,1,1,1,1,2,2,2,2,3,3,3][new Date().getHours()];T.v=AIR.v;T.x=90;
 }
@@ -607,9 +628,12 @@ function stepAir(dt){
   t+=dt;
   T.x+=T.v*dt;if(Math.abs(T.x+30-A.x)>620)T.x=A.x+(Math.cos(A.h)>=0?430:-560);
   if(mode==='play'&&t>tootAt&&Math.abs(T.x+60-A.x)<45&&A.y<45){tootAt=t+14;snd('toot')}
-  let pull=key.pull,push=key.push,roll=key.roll;
-  if(auto){A.at+=dt;const c9=A.at%10;if(c9<1)A.lo=0;pull=c9>1.3&&c9<7&&!A.lo;push=0;roll=c9>7.4&&c9<8;}
+  let roll=key.roll,jx=stick.on?stick.x:(key.sr?1:0)-(key.sl?1:0),jy=stick.on?stick.y:(key.su?1:0)-(key.sd?1:0);
+  if(auto){A.at+=dt;const c9=A.at%10;if(c9<1)A.lo=0;jx=0;jy=c9>1.3&&c9<7&&!A.lo?1:0;roll=c9>7.4&&c9<8;}
   else if(inShow&&mode==='play'){left-=dt;if(left<=0)return endShow()}
+  // ey steers: up is always up on screen when you start to push. ex is the throttle, + towards the nose.
+  const ey=dz(jy,.16+.2*Math.abs(jx)),ex=dz(jx,.24+.2*Math.abs(jy));
+  A.th=ex*A.face;
   const px=A.x;
   if(A.s==='fly'){
     A.air+=dt;
@@ -619,17 +643,22 @@ function stepAir(dt){
       const k=Math.floor(A.r/Math.PI+1e-6);A.r+=6.6*dt;const k2=Math.floor(A.r/Math.PI+1e-6);
       if(k2>k){A.halves++;if(!roll){A.r=k2*Math.PI;A.rolling=0;rolled()}}
     }
-    const s=Math.cos(A.r),easy=A.to&&A.air<1.8&&Math.sin(A.h)>.42,turn=easy?0:(pull?1:0)-(push?.85:0),w=1.95*clamp(A.v/30,.3,1)*turn;
-    A.h+=w*s*dt;
-    if(w){if(A.lp*w<0)A.lp=0;A.lp+=w*Math.abs(s)*dt;A.lpT=0;if(w<0)A.ss=0}
+    const s=Math.cos(A.r),side=s>=0?1:-1;
+    if(!ey||ey*A.je<0)A.jd=0;
+    if(ey&&!A.jd)A.jd=Math.abs(Math.cos(A.h))>.2?Math.sign(Math.cos(A.h)):A.face;
+    A.je=ey;
+    if(!ey&&Math.abs(Math.sin(A.h))<.35)A.face=Math.cos(A.h)>=0?1:-1;
+    const easy=A.to&&A.air<1.8&&ey>0&&Math.sin(A.h)>.42,w=easy?0:1.95*clamp(A.v/30,.3,1)*ey*A.jd,k=.35+.65*Math.abs(s),g=w*side;
+    A.h+=w*k*dt; // g is the same turn as the pilot feels it: + towards the canopy
+    if(w){if(A.lp*g<0)A.lp=0;A.lp+=g*k*dt;A.lpT=0;if(g<0)A.ss=0}
     else if(!A.rolling&&(A.lpT+=dt)>.9)A.lp=0;
     if(A.lp>=6.1){A.lp-=6.283;A.ss=0;A.lo=1;trick('loop')}
     if(A.lp<=-6.1){A.lp+=6.283;trick('oloop')}
     if(A.ss&&A.lp>2.7&&upright()){A.ss=0;trick('splits')}
     const sh=Math.sin(A.h),ch=Math.cos(A.h);
     if(!w&&Math.abs(sh)<.3){const lvl=ch>0?0:Math.PI,want=auto?lvl+(ch>0?1:-1)*clamp((40-A.y)*.02,-.22,.22):lvl;A.h+=clamp(wrap(want-A.h),-.5*dt,.5*dt)}
-    A.v+=((39-A.v)*.34-14*sh-Math.abs(w)*1.5)*dt;if(A.y>235&&sh>0)A.v-=16*dt;
-    A.v=clamp(A.v,7,66);
+    A.v+=((39+A.th*(A.th>0?21:20)-A.v)*(.34+.3*Math.abs(A.th))-14*sh-Math.abs(w)*1.5)*dt;if(A.y>235&&sh>0)A.v-=(12+(A.y-235)*1.2)*dt;
+    A.v=clamp(A.v,7,72);
     if(A.v<13&&sh>-.9)A.h+=clamp(wrap(-Math.PI/2-A.h),-1,1)*(13-A.v)*.16*dt;
     A.x+=ch*A.v*dt;A.y+=(sh*A.v-Math.max(0,14-A.v)*.6)*dt;
     if(sh>.93&&A.v<12){A.s='pivot';A.pv=0;A.pd=ch>=0?-1:1}
@@ -642,8 +671,8 @@ function stepAir(dt){
       A.y=GY;const vy=Math.sin(A.h)*A.v,d=Math.cos(A.h)>=0?1:-1;
       if(up&&!A.rolling&&vy>-11){
         if(A.air>5&&vy>-8)trick('land');
-        A.s='ground';A.vx=Math.cos(A.h)*A.v;A.pd=d;A.vy=0;A.still=0;A.pv=pull?1:0;dust(10,A.vx*.4);snd('thump');
-      }else{A.s='flop';A.vx=Math.cos(A.h)*A.v*.6;A.vy=clamp(-vy*.45,6,13);A.pd=d;dust(18,A.vx*.4);snd('boing');say('Boing! Soft grass.',1.6)}
+        A.s='ground';A.vx=Math.cos(A.h)*A.v;A.pd=d;A.vy=0;A.still=0;A.pv=1;A.face=d;dust(10,A.vx*.4);snd('thump');
+      }else{A.s='flop';A.vx=Math.cos(A.h)*A.v*.6;A.vy=clamp(-vy*.45,6,13);A.pd=A.face=d;dust(18,A.vx*.4);snd('boing');say('Boing! Soft grass.',1.6)}
       A.lp=A.halves=A.rolling=A.ss=A.lowT=0;A.low=1;
     }
   }else if(A.s==='pivot'){
@@ -655,11 +684,12 @@ function stepAir(dt){
     if(A.y<=GY){A.y=GY;if(A.vy<-6)A.vy*=-.35;else{A.s='ground';A.still=0;A.vy=0;A.pv=1;snd('thump')}dust(8,A.vx*.4)}
   }else{ // rolling on the grass
     const lvl=A.pd>0?0:Math.PI;A.h+=wrap(lvl-A.h)*(1-Math.exp(-9*dt));A.r+=wrap(lvl-A.r)*(1-Math.exp(-9*dt));
-    if(!key.pull)A.pv=0; // a fresh press takes off, unless already fast
-    const go=pull&&(!A.pv||Math.abs(A.vx)>24),sp=Math.abs(A.vx);
-    A.vx=A.pd*(go?Math.min(40,sp+15*dt):Math.max(0,sp-(4+sp*.22)*dt));A.x+=A.vx*dt;
+    const fwd=ex*A.pd,sp=Math.abs(A.vx);
+    if(ey<=.1&&fwd<=.1)A.pv=0; // let go of the stick once before taking off again, unless still fast
+    const go=(ey>.1||fwd>.1)&&(!A.pv||sp>24);
+    A.vx=A.pd*(go?Math.min(44,sp+15*dt):Math.max(0,sp-(4+sp*.22+(fwd<-.1?9:0))*dt));A.x+=A.vx*dt;
     if(sp>3&&Math.random()<dt*22)dust(1,A.vx*.4);
-    if(go){sheep=null;A.still=0;if(sp>25){A.s='fly';A.r=A.pd>0?0:Math.PI;A.h=A.pd>0?.12:Math.PI-.12;A.y=GY+.05;A.v=sp;A.air=0;A.lp=0;A.to=1}}
+    if(go){sheep=null;A.still=0;if(sp>25&&ey>.1||sp>32){A.s='fly';A.r=A.pd>0?0:Math.PI;A.h=A.pd>0?.12:Math.PI-.12;A.y=GY+.05;A.v=sp;A.air=0;A.lp=0;A.to=1;A.jd=0;A.face=A.pd}}
     else if(sp<.1){if(!sheep)sheep={x:A.x+A.pd*(W/2/z+4),to:A.x+A.pd*8};const m=sheep.to-sheep.x;sheep.x+=clamp(m,-9*dt,9*dt);if(Math.abs(m)<.01&&!A.still){A.still=1;snd('baa')}}
   }
   A.h=wrap(A.h);P.prop+=dt*40;
@@ -762,7 +792,7 @@ function stunt(){
   if(q>=.7)cano();
   wing(-far,.35,1.35,.8,4.7,1);wing(-far,-3.9,.6,.4,1.8);
   circ(4.2,0,.34,'#e2322d');
-  if(A.s==='ground'&&Math.abs(A.vx)<1&&!key.pull){c.fillStyle='#3a2a20';c.fillRect(4.35,-1.6,.18,3.2)}
+  if(A.s==='ground'&&Math.abs(A.vx)<1){c.fillStyle='#3a2a20';c.fillRect(4.35,-1.6,.18,3.2)}
   else{c.globalAlpha=.45;c.beginPath();c.ellipse(4.45,0,.2,1.75,0,0,7);fill('#ffffff');c.globalAlpha=.7;c.fillStyle='#3a2a20';const g=Math.abs(Math.cos(P.prop));c.fillRect(4.38,-1.65*g,.14,3.3*g);c.globalAlpha=1}
   c.restore();
 }
@@ -784,18 +814,18 @@ function hudAir(){
   $('name').textContent=inShow?'Show '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'Free flight';
   $('speed').textContent=Math.round((A.s==='ground'||A.s==='flop'?Math.abs(A.vx):A.v)*3.6)+' km/h';
   $('sink').textContent=Math.max(0,Math.round(A.y-GY))+' m high';$('sink').style.color='#0f7a54';
+  $('base').classList.toggle('back',A.face<0);
   $('pts').textContent=score.toLocaleString('en')+' points';
   if(popT&&t>popT){popT=0;$('pop').hidden=true}
   if(popT||t<sayT)return;
   let s='';
-  if(A.s==='ground')s=Math.abs(A.vx)<20&&!key.pull?'Hold Pull to take off again':'';
+  if(A.s==='ground')s=Math.abs(A.vx)<20&&!stick.on?'Push the stick forward to take off':'';
   else if(A.s==='fly'){
-    if(!upright()&&A.y<30&&Math.sin(A.h)<.3&&!A.rolling)s='Upside down: Push climbs, Pull dives';
-    else if(!inShow){
-      if(!save.tr.loop)s='Hold Pull to fly a loop';
+    if(!inShow){
+      if(!save.tr.loop)s='Hold the stick up to fly a loop';
       else if(!save.tr.roll)s='Hold Roll for a full turn. A tap flips you over.';
       else if(!used)s='Press Smoke. It doubles your points.';
-      else if(!save.tr.stall&&pct()<6)s='Point straight up and wait...';
+      else if(!save.tr.stall&&pct()<6)s='Point straight up, then let go...';
     }else if(left<8)s='Last trick!';
   }
   if(s!==last){last=s;$('coach').textContent=s;$('coach').hidden=!s}
@@ -806,7 +836,7 @@ function nextColour(){colour=(colour+1)%COL.length;save.col=colour;keep();if(!sm
 function playAir(show){
   audio();clearTimeout(winT);mode='play';inShow=show;left=SHOW;score=0;count={};auto=0;smokeOn=0;used=0;popT=0;placeAir();if(show)AIR.pal=1;
   $('card').hidden=true;$('pop').hidden=true;$('hud').hidden=$('stunts').hidden=false;$('gauge').hidden=$('fuel').hidden=$('fuelL').hidden=true;$('pts').hidden=false;document.body.classList.add('air');
-  paint();size();const g=gy;camAir(0,1);gy=g;say(show?'90 seconds. New tricks score more than repeats.':'The sky is yours',2.4);engine(1);
+  paint();size();const g=gy;camAir(0,1);gy=g;say(show?'90 seconds. New tricks score more than repeats.':'Stick up or down steers. Forward is faster, back is slower.',3.6);engine(1);
 }
 function endShow(){
   mode='over';auto=1;const n=Object.keys(count).length,best=score>save.best;if(best){save.best=score;keep()}
@@ -841,7 +871,7 @@ function frame(now){
   if(document.hidden||!W)return;
   for(let n=Math.ceil(dt/.0125),i=0;i<n;i++)step(dt/n);
   camera(dt);draw();hud();
-  if(ac&&mode==='play')eng.frequency.setTargetAtTime(game==='air'?46+A.v*1.5+(key.pull||key.push?14:0):P.fuel>0&&P.s!=='grass'?38+P.v*1.5:20+P.v,ac.currentTime,.1);
+  if(ac&&mode==='play')eng.frequency.setTargetAtTime(game==='air'?46+A.v*1.5+(A.th||0)*22:P.fuel>0&&P.s!=='grass'?38+P.v*1.5:20+P.v,ac.currentTime,.1);
   if(P.s==='grass'&&P.v<4||P.fuel<=0)engine(0);
 }
 const ro=new ResizeObserver(()=>{size();if(!prev){gy=gyT;cx=cxT}});
@@ -852,7 +882,9 @@ function start(d){
   document.fonts?.ready.then(size);requestAnimationFrame(frame);
 }
 start({});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller; // when an update arrives, reload if no flight is under way
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&mode==='menu')location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }
 </script>
 </body>
